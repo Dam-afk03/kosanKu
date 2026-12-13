@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  nama        String
+  email       String      @unique
+  password    String
+  namaKos     String      @default("Kos Melati Indah")
+  noRekening  String      @default("BCA 7120394812 a.n. Ibu Hj. Aminah")
+  templateWa  String      @default("Halo {nama}, mengingatkan untuk pembayaran sewa {kamar} sebesar {nominal} jatuh tempo pada {jatuh_tempo}.\n\nPembayaran dapat ditransfer ke:\n{rekening}\n\nTerima kasih 🙏") @db.VarChar(500)
+  kamars      Kamar[]
+  transaksis  Transaksi[]
+  createdAt   DateTime    @default(now())
+}
+
+model Kamar {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id])
+  nomorKamar        String
+  hargaSewa         Int
+  namaPenghuni      String?
+  noWaPenghuni      String?
+  tanggalJatuhTempo String?
+  statusBayar       String   @default("KOSONG") // LUNAS, BELUM, KOSONG
+  updatedAt         DateTime @updatedAt
+}
+
+model Transaksi {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  jenis      String   // PEMASUKAN atau PENGELUARAN
+  keterangan String
+  nominal    Int
+  tanggal    DateTime @default(now())
+}
